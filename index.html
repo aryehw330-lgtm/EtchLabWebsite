@@ -177,9 +177,6 @@
         <span style="color:#00E5C0">◉ laser ready</span>
       </div>
       <div style="padding:clamp(18px,3vw,32px) 20px">
-        <div style="display:flex;justify-content:center;margin-bottom:4px">
-          <img id="etch-logo" src="logo.png" alt="" style="width:60px;height:60px;object-fit:contain;mix-blend-mode:screen;opacity:.95;-webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent 100%);mask-image:radial-gradient(closest-side,#000 55%,transparent 100%)" />
-        </div>
         <svg viewBox="0 0 820 165" style="display:block;width:100%;height:auto;max-height:210px">
           <defs>
             <clipPath id="etchReveal" clipPathUnits="userSpaceOnUse">
@@ -591,32 +588,32 @@
     ['input','keyup','change'].forEach(function(ev){input.addEventListener(ev,sync)});
   }
 
-  // Hero laser: a short beam drops from the mini logo sitting right above
-  // the name and cuts it left-to-right. The reveal is driven by an SVG
+  // Hero laser: a beam drops straight down onto the name and cuts it
+  // left-to-right (no logo, it just comes from above). The reveal is driven by an SVG
   // clip-path rect (in the text's own coordinate space via getBBox), so
   // the letters actually appear exactly where the beam currently is —
   // no separate CSS animation clock to fall out of sync with.
   (function(){
     if(reduce) return;
     var etchBeam=document.getElementById('etch-beam'),etchDot=document.getElementById('etch-dot');
-    var strokeText=outs[1],etchLogo=document.getElementById('etch-logo'),revealRect=document.getElementById('etch-reveal-rect');
-    if(!etchBeam||!etchDot||!strokeText||!etchLogo||!revealRect) return;
+    var strokeText=outs[1],revealRect=document.getElementById('etch-reveal-rect');
+    if(!etchBeam||!etchDot||!strokeText||!revealRect) return;
     var CYCLE=5000,DRAW_FRAC=0.6;
     (function frame(){
-      var lr=etchLogo.getBoundingClientRect(),tr=strokeText.getBoundingClientRect();
-      if(lr.width&&tr.width){
+      var tr=strokeText.getBoundingClientRect();
+      if(tr.width){
         var t=(performance.now()%CYCLE)/CYCLE,drawT=Math.min(t/DRAW_FRAC,1);
         var bbox=strokeText.getBBox();
         revealRect.setAttribute('x',bbox.x);
         revealRect.setAttribute('y',bbox.y-10);
         revealRect.setAttribute('width',Math.max(0,bbox.width*drawT));
         revealRect.setAttribute('height',bbox.height+20);
-        var ox=lr.left+lr.width/2,oy=lr.bottom-2;
         var tx=tr.left+tr.width*drawT,ty=tr.top+tr.height*0.62;
-        var dx=tx-ox,dy=ty-oy,dist=Math.sqrt(dx*dx+dy*dy),ang=Math.atan2(dy,dx)*180/Math.PI;
+        var top0=strokeText.ownerSVGElement.parentNode.getBoundingClientRect().top+4;
+        var ox=tx,oy=Math.max(tr.top-70,top0),dist=Math.max(ty-oy,0);
         etchBeam.style.left=ox+'px';etchBeam.style.top=oy+'px';
         etchBeam.style.width=dist+'px';
-        etchBeam.style.transform='rotate('+ang+'deg)';
+        etchBeam.style.transform='rotate(90deg)';
         etchDot.style.left=tx+'px';etchDot.style.top=ty+'px';
         var visible=drawT<1;
         etchBeam.style.opacity=visible?'1':'0';
